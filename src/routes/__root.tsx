@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -12,6 +13,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { StoreProvider } from "../lib/store";
+import { Header } from "../components/site/Header";
+import { Footer } from "../components/site/Footer";
+import { FloatingButtons, Toasts } from "../components/site/Floating";
 
 function NotFoundComponent() {
   return (
@@ -81,21 +86,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Vastrakala Sarees & Ladies Wear | Kolhapur" },
+      { name: "description", content: "Wedding sarees, designer sarees, silk sarees, lehengas and ethnic wear from Vastrakala, Kolhapur." },
+      { property: "og:title", content: "Vastrakala Sarees & Ladies Wear" },
+      { property: "og:description", content: "Wedding sarees, designer sarees and ethnic wear from Kolhapur." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -123,8 +129,26 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <StoreProvider>
+        <Chrome />
+      </StoreProvider>
     </QueryClientProvider>
+  );
+}
+
+function Chrome() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const admin = path.startsWith("/admin");
+  return (
+    <>
+      {!admin && <Header />}
+      <main key={path} className="animate-page">
+        {/* Required: nested routes render here. */}
+        <Outlet />
+      </main>
+      {!admin && <Footer />}
+      {!admin && <FloatingButtons />}
+      <Toasts />
+    </>
   );
 }
